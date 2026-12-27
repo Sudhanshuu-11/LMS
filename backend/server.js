@@ -205,20 +205,24 @@ app.use("/api/wishlist", wishlistRoutes);
    ❤️ HEALTH CHECK
 ====================================================== */
 
-app.get("/api/health", (req, res) => {
-    res.status(200).json({
-        status: "Backend is running 🚀",
-        database:
-            mongoose.connection.readyState === 1
-                ? "Connected"
-                : "Disconnected",
-        uptimeSeconds: Math.floor((Date.now() - appStartTime) / 1000),
-        memory: process.memoryUsage(),
-        environment: process.env.NODE_ENV || "development",
-        timestamp: new Date(),
-        requestId: req.id,
+
+const healthCheck = (req, res) => {
+    res.set("Cache-Control", "no-store");
+
+    return res.status(200).json({
+        status: "ok",
+        uptimeSeconds: Math.floor(
+            (Date.now() - appStartTime) / 1000
+        ),
+        timestamp: new Date().toISOString()
     });
-});
+};
+
+// Handle both GET and HEAD requests
+app.route("/api/health")
+    .get(healthCheck)
+    .head(healthCheck);
+
 
 app.get("/api/ready", (req, res) => {
     const dbConnected = mongoose.connection.readyState === 1;
